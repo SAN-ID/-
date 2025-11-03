@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaxxDeploy - Simple Web Deployer</title>
+  <style>
+    body {
+      background-color: #0b1220;
+      color: #e0e0e0;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background-color: #111a2f;
+      width: 100%;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #00d4ff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      letter-spacing: 2px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .upload-box {
+      background-color: #131d33;
+      border: 2px dashed #00c8ff;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #8aa6c1;
+      font-size: 16px;
+      transition: 0.3s ease;
+      cursor: pointer;
+    }
+
+    .upload-box.dragover {
+      background-color: rgba(0, 200, 255, 0.1);
+      border-color: #00e1ff;
+      color: #00e1ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #fileList {
+      margin-top: 20px;
+      width: 90%;
+      max-width: 600px;
+      background-color: #111a2f;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 14px;
+      color: #b8d4ff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 16px;
+      background-color: #00c8ff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #009ccc;
+    }
+
+    footer {
+      background-color: #0f1628;
+      text-align: center;
+      color: #667;
+      padding: 15px 0;
+      width: 100%;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>🚀 DaxxDeploy — Simple Web Auto Deployer</header>
+
+  <main>
+    <label class="upload-box" id="dropArea">
+      <p>📁 Tarik & Letakkan File di sini<br>atau klik untuk memilih file</p>
+      <input type="file" id="fileInput" accept=".html,.zip,.css,.js" />
+    </label>
+
+    <div id="fileList">Belum ada file yang diunggah.</div>
+
+    <button id="deployBtn">Deploy Sekarang</button>
+  </main>
+
+  <footer>© 2025 DaxxDeploy | Simple & Fast Local Preview</footer>
+
+  <script>
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const deployBtn = document.getElementById('deployBtn');
+    let uploadedFile = null;
+
+    // Klik untuk pilih file
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    // Input file manual
+    fileInput.addEventListener('change', (e) => {
+      uploadedFile = e.target.files[0];
+      showFileInfo();
+    });
+
+    // Drag & drop
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, e => {
+        e.preventDefault();
+        dropArea.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, e => {
+        e.preventDefault();
+        dropArea.classList.remove('dragover');
+      });
+    });
+
+    dropArea.addEventListener('drop', e => {
+      uploadedFile = e.dataTransfer.files[0];
+      showFileInfo();
+    });
+
+    // Tampilkan nama file
+    function showFileInfo() {
+      if (uploadedFile) {
+        fileList.innerHTML = `<p>📄 <b>${uploadedFile.name}</b> (${(uploadedFile.size / 1024).toFixed(2)} KB)</p>`;
+      } else {
+        fileList.innerHTML = `Belum ada file yang diunggah.`;
+      }
+    }
+
+    // Tombol Deploy
+    deployBtn.addEventListener('click', () => {
+      if (!uploadedFile) {
+        alert('⚠️ Silakan upload file terlebih dahulu!');
+        return;
+      }
+      const blobURL = URL.createObjectURL(uploadedFile);
+      const link = document.createElement('a');
+      link.href = blobURL;
+      link.target = '_blank';
+      link.textContent = '🌐 Lihat hasil deploy';
+      fileList.innerHTML += `<p>✅ Deploy berhasil! ${link.outerHTML}</p>`;
+    });
+  </script>
+</body>
+</html>
